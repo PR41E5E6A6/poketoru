@@ -487,6 +487,7 @@ button.slot{cursor:pointer}
       <div class="body checks">
         <label><input type="checkbox" id="fMega">メガシンカする</label>
         <label><input type="checkbox" id="fSC">スキルチェンジできる</label>
+        <label><input type="checkbox" id="fNote">おまけ情報がある</label>
         <span class="favrow"><label><input type="checkbox" id="fFav">お気に入り <span class="star s">★</span></label><button type="button" class="mini" id="favClr">お気に入り全消去</button></span>
       </div></div>
     </div>
@@ -599,7 +600,7 @@ const SORTS = {
 };
 const PRESETS = [];   // よく使う検索ボタン（今は使っていない）
 
-const fresh = () => ({ q:"", exact:false, types:new Set(), vs:new Set(), forms:new Set(), evs:new Set(), wks:new Set(), sts:new Set(), mls:new Set(), megas:new Set(), skills:new Set(), incSC:true, mega:false, sc:false, fav:false, sort:"最終攻撃力が高い順" });   // 最初の並び順
+const fresh = () => ({ q:"", exact:false, types:new Set(), vs:new Set(), forms:new Set(), evs:new Set(), wks:new Set(), sts:new Set(), mls:new Set(), megas:new Set(), skills:new Set(), incSC:true, mega:false, sc:false, note:false, fav:false, sort:"最終攻撃力が高い順" });   // 最初の並び順
 let state = fresh();
 // カードに表示する項目。「表示しない」にしたものだけをブラウザに覚えておく（条件をリセットでは変わらない）
 const HIDE_KEY = "poketoru-hide";
@@ -806,6 +807,7 @@ function setup(){
   $("incSC").onchange = e=>{ state.incSC=e.target.checked; render(); };
   $("fMega").onchange = e=>{ state.mega=e.target.checked; clearPreset(); render(); };
   $("fSC").onchange = e=>{ state.sc=e.target.checked; clearPreset(); render(); };
+  $("fNote").onchange = e=>{ state.note=e.target.checked; clearPreset(); render(); };
   $("fFav").onchange = e=>{ state.fav=e.target.checked; clearPreset(); render(); };
   $("reset").onclick = ()=>{ state=fresh(); syncForm(); clearPreset(); render(); };
 
@@ -847,7 +849,7 @@ function clearPreset(){ document.querySelectorAll(".preset").forEach(x=>x.classL
 function syncForm(){
   $("q").value=state.q; document.querySelectorAll("#skFilter input").forEach(b=>b.checked=state.skills.has(b.value)); $("incSC").checked=state.incSC;
   document.querySelectorAll("#meFilter input").forEach(b=>b.checked=state.megas.has(b.value));
-  $("fMega").checked=state.mega; $("fSC").checked=state.sc; $("fFav").checked=state.fav;
+  $("fMega").checked=state.mega; $("fSC").checked=state.sc; $("fNote").checked=state.note; $("fFav").checked=state.fav;
   document.querySelectorAll("#typeFilter .chip").forEach(b=>b.classList.toggle("on",state.types.has(b.dataset.v)));
   document.querySelectorAll("#vsFilter .chip").forEach(b=>b.classList.toggle("on",state.vs.has(b.dataset.v)));
   document.querySelectorAll("#formFilter .chip").forEach(b=>b.classList.toggle("on",state.forms.has(b.dataset.v)));
@@ -1206,7 +1208,7 @@ function summary(){
   put("me", state.megas.size ? [...state.megas][0]+(state.megas.size>1 ? ` ほか${state.megas.size-1}` : "") : "");
   $("sortSum").textContent = state.sort; document.querySelectorAll("#sortFilter .chip").forEach(b=>{ const on=b.dataset.v===state.sort; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   // 閉じていても、何か選んでいることがわかるようにする
-  const n = [state.types,state.vs,state.skills,state.forms,state.evs,state.wks,state.sts,state.mls,state.megas].filter(s=>s.size).length + [state.mega,state.sc,state.fav].filter(Boolean).length;
+  const n = [state.types,state.vs,state.skills,state.forms,state.evs,state.wks,state.sts,state.mls,state.megas].filter(s=>s.size).length + [state.mega,state.sc,state.note,state.fav].filter(Boolean).length;
   $("fCount").innerHTML = n ? `${n}つ<span class="pc">選択中</span>` : ""; $("fToggle").classList.toggle("set", n>0);
 }
 function setupPickers(){
@@ -1296,7 +1298,7 @@ function render(){
     evMatch(d) && stMatch(d) &&
     (!state.mls.size || state.mls.has(`${d["マックスレベルアップ投入数"]}個`)) &&
     (!state.skills.size || skillCols.some(c=>state.skills.has(d[c]))) &&
-    (!state.mega || hasMega(d)) && (!state.megas.size || state.megas.has(megaKind(d))) && (!state.sc || hasSC(d)) && (!state.fav || favs.has(favKey(d))));
+    (!state.mega || hasMega(d)) && (!state.megas.size || state.megas.has(megaKind(d))) && (!state.sc || hasSC(d)) && (!state.note || kasuOf(d)) && (!state.fav || favs.has(favKey(d))));
   const {key,dir,tie} = SORTS[state.sort];
   list = list.map((d,i)=>[d,i]).sort((a,b)=>{
     const x=key(a[0]), y=key(b[0]); const xn=typeof x!=="number", yn=typeof y!=="number";
