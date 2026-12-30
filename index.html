@@ -451,7 +451,7 @@ header p{text-shadow:none}
 .sk-tbl th:nth-child(6){width:19%}
 
 /* ---- ステージの特徴 ---- */
-#stFilter{--cw:10em}
+#stFilter,#costFilter{--cw:10em} #costFilter+.pop-k{margin-top:12px;padding-top:12px;border-top:1px solid #c3d7ec}
 #stFilter .chip:last-child{grid-column:1/-1}   /* 「メインステージで周回できる」は長いので1行使う */
 /* 押せるステージ・イベント：番号と印をまとめて囲んだ小さなボタン（右の「›」が「開く」の合図） */
 .stbtn{background:#fff;border:1.5px solid #8fb9e6;border-radius:12px;padding:1px 8px;margin:1px 2px;font:inherit;line-height:1.45;color:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 0 #b5cbe4;max-width:100%}
@@ -509,7 +509,7 @@ button.slot{cursor:pointer}
     <div class="field"><span class="label">登場するイベント週</span><div class="body"><button class="picker" data-pop="wkPop"><span id="wkSum">すべて</span><span class="caret">▼</span></button><div class="pop" id="wkPop" hidden><div class="chips" id="wkFilter"></div><div class="pop-foot"><button class="mini" data-clear="wk">すべてにもどす</button><button class="mini shut">とじる</button></div></div></div></div>
     </div>
     <div class="duo">
-    <div class="field" id="stField"><span class="label">ステージの特徴</span><div class="body"><button class="picker" data-pop="stPop"><span id="stSum">すべて</span><span class="caret">▼</span></button><div class="pop" id="stPop" hidden><div class="chips" id="stFilter"></div><div class="pop-foot"><button class="mini" data-clear="st">すべてにもどす</button><button class="mini shut">とじる</button></div></div></div></div>
+    <div class="field" id="stField"><span class="label">ステージの特徴</span><div class="body"><button class="picker" data-pop="stPop"><span id="stSum">すべて</span><span class="caret">▼</span></button><div class="pop" id="stPop" hidden><div class="pop-k">1回の挑戦で使うもの</div><div class="chips" id="costFilter"></div><div class="pop-k">特徴</div><div class="chips" id="stFilter"></div><div class="pop-foot"><button class="mini" data-clear="st">すべてにもどす</button><button class="mini shut">とじる</button></div></div></div></div>
     <div class="field"><span class="label">すがた違い</span><div class="body"><button class="picker" data-pop="formPop"><span id="formSum">すべて</span><span class="caret">▼</span></button><div class="pop" id="formPop" hidden><div class="chips" id="formFilter"></div><div class="pop-foot"><button class="mini" data-clear="form">すべてにもどす</button><button class="mini shut">とじる</button></div></div></div></div>
     </div>
     <div class="duo mefoot">
@@ -617,7 +617,7 @@ const SORTS = {
 };
 const PRESETS = [];   // よく使う検索ボタン（今は使っていない）
 
-const fresh = () => ({ q:"", exact:false, types:new Set(), vs:new Set(), forms:new Set(), evs:new Set(), wks:new Set(), sts:new Set(), mls:new Set(), megas:new Set(), skills:new Set(), incSC:true, mega:false, sc:false, note:false, fav:false, sort:"最終攻撃力が高い順" });   // 最初の並び順
+const fresh = () => ({ q:"", exact:false, types:new Set(), vs:new Set(), forms:new Set(), evs:new Set(), wks:new Set(), sts:new Set(), costs:new Set(), mls:new Set(), megas:new Set(), skills:new Set(), incSC:true, mega:false, sc:false, note:false, fav:false, sort:"最終攻撃力が高い順" });   // 最初の並び順
 let state = fresh();
 // カードに表示する項目。「表示しない」にしたものだけをブラウザに覚えておく（条件をリセットでは変わらない）
 const HIDE_KEY = "poketoru-hide";
@@ -703,6 +703,14 @@ const costTxt = c => c.map(x=>x.k==="ライフ" ? `ライフ${x.v.toLocaleString
 // n回まわったときの合計。コインはクリア報酬を引く：1回目は（使うコイン − 初回報酬200）、2回目からは（使うコイン − 30）。300コインなら 100 + 270×(n−1)、500コインなら 300 + 470×(n−1)
 const COIN_FIRST = 200, COIN_REWARD = 30;
 const costSum = (c, n) => costTxt(c.map(x=>({k:x.k, v:x.k==="ライフ" ? x.v*n : (x.v-COIN_FIRST) + (x.v-COIN_REWARD)*(n-1)})));
+// 「1回の挑戦で使うもの」の絞り込み（2026-12-31 ユーザーの希望）。挑戦コストが空欄＝ふつうのライフ1個。
+//  挑戦コストを書いたステージのほかに、メイン・EX にも出るポケモン（ゼルネアスの EX18 など）は「ライフ1個（通常）」にも当たる
+const LIFE1 = "ライフ1個（通常）";
+const costKinds = d => { const ns = ["","2","3"].filter(n=>costOf(d,n).length);
+  if(!ns.length) return [LIFE1];
+  const paid = ns.map(n=>dropWhere(d,n)), k = ns.map(n=>costTxt(costOf(d,n)).replace(/^ライフ1個$/, LIFE1));
+  const life1 = ["","2","3"].some(n=>!ns.includes(n) && !blank(d["ドロップ率"+n])) || (paid.every(x=>x) && [...mainSts(d).map(x=>"メイン"+x), ...exSts(d)].some(x=>!paid.includes(x)));
+  return life1 ? [LIFE1, ...k] : k; };
 const costTag = (d, n) => { const c = costOf(d, n); return c.length ? `<span class="cost">1回 ${costTxt(c)}</span>` : ""; };
 const hasMega = d => !blank(d["メガシンカ後のタイプ"]);
 // メガ効果の種類。「メガゲンガーを全て消す」のように名前だけ違うものは「自分を全て消す」として1つにまとめる（カードの文は Excel のまま）
@@ -788,6 +796,8 @@ function setup(){
   chips($("wkFilter"), wks, ()=>state.wks);
   const sts = [...new Set(Object.values(STAGES).flatMap(e=>e["特徴"]||[])), LOOP];
   chips($("stFilter"), sts, ()=>state.sts);
+  const cv = s => (/コイン/.test(s) ? 1e6 : 0) + Number(s.replace(/\D/g,""));   // ライフの少ない順 → コインの少ない順
+  chips($("costFilter"), [...new Set([LIFE1, ...DATA.flatMap(costKinds)])].sort((a,b)=>cv(a)-cv(b)), ()=>state.costs);
   const mls = [...new Set(DATA.map(d=>d["マックスレベルアップ投入数"]).filter(v=>!blank(v)))].sort((a,b)=>a-b).map(n=>`${n}個`);
   chips($("mlFilter"), mls, ()=>state.mls);
 
@@ -875,6 +885,7 @@ function syncForm(){
   document.querySelectorAll("#formFilter .chip").forEach(b=>b.classList.toggle("on",state.forms.has(b.dataset.v)));
   document.querySelectorAll("#evFilter .chip").forEach(b=>b.classList.toggle("on",state.evs.has(b.dataset.v)));
   document.querySelectorAll("#wkFilter .chip").forEach(b=>b.classList.toggle("on",state.wks.has(b.dataset.v)));
+  document.querySelectorAll("#costFilter .chip").forEach(b=>b.classList.toggle("on",state.costs.has(b.dataset.v)));
   document.querySelectorAll("#stFilter .chip").forEach(b=>b.classList.toggle("on",state.sts.has(b.dataset.v)));
   document.querySelectorAll("#mlFilter .chip").forEach(b=>b.classList.toggle("on",state.mls.has(b.dataset.v)));
   summary();
@@ -1244,11 +1255,11 @@ function summary(){
   const short = set => { const v=[...set]; return v.length<=3 ? v.join("・") : v.slice(0,3).join("・")+` ほか${v.length-3}`; };
   const put = (k, txt) => { const el=$(k+"Sum"); el.textContent = txt || "すべて"; el.parentElement.classList.toggle("set", !!txt); };
   put("type", [short(state.types), state.vs.size ? short(state.vs)+"に抜群" : ""].filter(Boolean).join("／"));
-  [["sk",state.skills],["form",state.forms],["ev",state.evs],["wk",state.wks],["st",state.sts],["ml",state.mls]].forEach(([k,set])=>put(k, short(set)));
+  [["sk",state.skills],["form",state.forms],["ev",state.evs],["wk",state.wks],["st",new Set([...state.costs,...state.sts])],["ml",state.mls]].forEach(([k,set])=>put(k, short(set)));
   put("me", state.megas.size ? [...state.megas][0]+(state.megas.size>1 ? ` ほか${state.megas.size-1}` : "") : "");
   $("sortSum").textContent = state.sort; document.querySelectorAll("#sortFilter .chip").forEach(b=>{ const on=b.dataset.v===state.sort; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   // 閉じていても、何か選んでいることがわかるようにする
-  const n = [state.types,state.vs,state.skills,state.forms,state.evs,state.wks,state.sts,state.mls,state.megas].filter(s=>s.size).length + [state.mega,state.sc,state.note,state.fav].filter(Boolean).length;
+  const n = [state.types,state.vs,state.skills,state.forms,state.evs,state.wks,state.sts,state.costs,state.mls,state.megas].filter(s=>s.size).length + [state.mega,state.sc,state.note,state.fav].filter(Boolean).length;
   $("fCount").innerHTML = n ? `${n}つ<span class="pc">選択中</span>` : ""; $("fToggle").classList.toggle("set", n>0);
 }
 function setupPickers(){
@@ -1266,7 +1277,7 @@ function setupPickers(){
   document.querySelectorAll(".shut").forEach(b=>b.onclick=()=>{ const p=document.querySelector(`[data-pop="${b.closest(".pop").id}"]`); closePops(); if(p.getBoundingClientRect().top<0) p.scrollIntoView({block:"center"}); });
   document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{
     if(b.dataset.clear==="type") state.vs.clear();
-    ({type:state.types,sk:state.skills,form:state.forms,ev:state.evs,wk:state.wks,st:state.sts,ml:state.mls,me:state.megas})[b.dataset.clear].clear(); syncForm(); clearPreset(); render(); });
+    ({type:state.types,sk:state.skills,form:state.forms,ev:state.evs,wk:state.wks,st:state.sts,ml:state.mls,me:state.megas})[b.dataset.clear].clear(); if(b.dataset.clear==="st") state.costs.clear(); syncForm(); clearPreset(); render(); });
   document.addEventListener("click", closePops);
 }
 function closePops(){ document.querySelectorAll(".pop").forEach(x=>x.hidden=true); document.querySelectorAll(".picker").forEach(x=>x.classList.remove("open")); }
@@ -1379,7 +1390,7 @@ function render(){
     evMatch(d) && stMatch(d) &&
     (!state.mls.size || state.mls.has(`${d["マックスレベルアップ投入数"]}個`)) &&
     (!state.skills.size || skillCols.some(c=>state.skills.has(d[c]))) &&
-    (!state.mega || hasMega(d)) && (!state.megas.size || state.megas.has(megaKind(d))) && (!state.sc || hasSC(d)) && (!state.note || kasuOf(d)) && (!state.fav || favs.has(favKey(d))));
+    (!state.costs.size || costKinds(d).some(k=>state.costs.has(k))) && (!state.mega || hasMega(d)) && (!state.megas.size || state.megas.has(megaKind(d))) && (!state.sc || hasSC(d)) && (!state.note || kasuOf(d)) && (!state.fav || favs.has(favKey(d))));
   const {key,dir,tie} = SORTS[state.sort];
   list = list.map((d,i)=>[d,i]).sort((a,b)=>{
     const x=key(a[0]), y=key(b[0]); const xn=typeof x!=="number", yn=typeof y!=="number";
