@@ -287,8 +287,8 @@ dialog{padding-top:0;outline:none}
 .totop[hidden]{display:none}
 /* 前に見ていたポケモンに戻る・進む（左下） */
 .hnav{position:fixed;left:10px;right:74px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:6px;pointer-events:none}
-.hnav button{pointer-events:auto;min-width:0;max-width:15em;height:52px;padding:0 12px;border-radius:26px;border:2px solid #8fb9e6;background:#f4f8fd;color:#2b4a85;box-shadow:0 3px 0 rgba(31,51,80,.35);font:inherit;font-size:.8rem;font-weight:700;line-height:1.3;cursor:pointer}
-.hnav button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hnav small{display:block;font-size:.7rem} .tri{width:.9em;height:.9em;vertical-align:-.06em} .hnav #hFwd .tri{width:18px;height:18px;margin-left:3px;vertical-align:middle} .hnav #hFwd{flex:none;width:52px;padding:0;border-radius:50%;font-size:1rem} .hnav button[hidden]{display:none} body:has(.hnav button:not([hidden])) footer{padding-bottom:90px}
+.hnav button{pointer-events:auto;height:52px;padding:0 18px;white-space:nowrap;border-radius:26px;border:2px solid #8fb9e6;background:#f4f8fd;color:#2b4a85;box-shadow:0 3px 0 rgba(31,51,80,.35);font:inherit;font-size:.95rem;font-weight:700;line-height:1.3;cursor:pointer}
+.tri{width:.9em;height:.9em;vertical-align:-.06em} .hnav #hFwd .tri{width:18px;height:18px;margin-left:3px;vertical-align:middle} .hnav #hFwd{flex:none;width:52px;padding:0;border-radius:50%;font-size:1rem} .hnav button[hidden]{display:none} body:has(.hnav button:not([hidden])) footer{padding-bottom:90px}
 body:has(#mePop:not([hidden]),#skPop:not([hidden])) .hnav{display:none}
 .favrow{display:flex;align-items:center;gap:12px}
 #favClr:disabled{opacity:.5;cursor:default}
@@ -917,7 +917,7 @@ function travel(s){
 const TRI = back => `<svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="${back?"M9 .5v9L1 5z":"M1 .5v9L9 5z"}" fill="currentColor"/></svg>`;
 function navSync(){
   [["hBack",pos-1,TRI(1)+" 戻る","前の画面"],["hFwd",pos+1,TRI(0),"次の画面"]].forEach(([id,i,t,none])=>{
-    const v = visited[i], b = $(id); b.hidden = !v; if(v){ b.innerHTML = id==="hFwd" ? t : `<small>${t}</small><span>${esc(v.name||none)}</span>`; b.setAttribute("aria-label", `${v.name||none}に${id==="hBack"?"戻る":"進む"}`); } });
+    const v = visited[i], b = $(id); b.hidden = !v; if(v){ b.innerHTML = t; b.setAttribute("aria-label", `${v.name||none}に${id==="hBack"?"戻る":"進む"}`); } });
 }
 function clearPreset(){ document.querySelectorAll(".preset").forEach(x=>x.classList.remove("on")); }
 function syncForm(){
