@@ -289,6 +289,9 @@ dialog{padding-top:0;outline:none}
 #favClr:disabled{opacity:.5;cursor:default}
 .topbtns{position:absolute;top:0;right:0;display:flex;gap:6px} .topbtns .mini{white-space:nowrap}
 @media (max-width:374px){ .topbtns{gap:3px} .topbtns .mini{padding-left:7px;padding-right:7px;font-size:.7rem} .namebox>.label{font-size:.84rem;padding-right:10px} }
+/* 今のイベント週（タイトルの下） */
+.nowwk{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:10px;padding:5px 18px;border:2px solid #8fb6e3;border-radius:999px;background:#f4f8fd;color:#1f2d4a;font:inherit;font-size:.92rem;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 2px 0 rgba(31,45,74,.3)}
+.nowwk b{font-size:1.2rem;color:#d0644b;margin-left:.3em} .nowwk small{font-size:.78rem;font-weight:400} .nowwk[hidden]{display:none}
 /* タイプ相性表 */
 .tct{width:100%;border-collapse:separate;border-spacing:1px;table-layout:fixed;font-size:.78rem;line-height:1}
 .tct th,.tct td{padding:0;text-align:center;height:22px} .tct td{background:#eef3f9;border-radius:3px} .tct .corner{background:none}
@@ -476,6 +479,7 @@ button.slot{cursor:pointer}
 <body>
 <header>
   <h1>ポケとるデータベース</h1>
+  <button type="button" class="nowwk" id="nowWk" hidden></button>
 </header>
 <main>
 
@@ -841,6 +845,8 @@ function setup(){
   $("dlgClose").onclick = ()=>$("dlg").close();
   $("favClr").onclick = clearFavs;
   $("cfgBtn").onclick = ()=>$("cfg").showModal();
+  showNowWeek(); setInterval(showNowWeek, 30000); document.addEventListener("visibilitychange", showNowWeek);
+  $("nowWk").onclick = ()=>{ showNowWeek(); showWeek(nowWeek().w); };
   $("tcBtn").onclick = ()=>{ tcSel = ""; renderTC(); $("tc").showModal(); };
   $("tcClose").onclick = ()=>$("tc").close();
   $("tcTable").onclick = e=>{ const b=e.target.closest("[data-t]"); if(b){ const t=b.dataset.t, col=b.parentNode.className; tcSel = tcSel===t ? "" : t; renderTC(); $("tcTable").querySelector(`.${col.split(" ")[0]} [data-t="${t}"]`).focus({preventScroll:true}); } };
@@ -1152,6 +1158,23 @@ function showStage(k){
 }
 // 「第7週に登場する他のポケモン」：イベントの種類ごとに分けて並べる。「第11・12週」のように週が2つ以上あるときは、週のボタンで切り替える
 const evDay = x => (x.normalize("NFKC").match(/([月火水木金土日])(曜日)?\)$/)||[])[1] || "";   // 日替わりの曜日
+// 今のイベント週（2026-12-31 ユーザーの希望）。毎週火曜 15:00（日本時間）に進み、第24週の次は第1週。2026-12-29（火）15:00 に始まった週が第8週
+const WK_BASE = Date.UTC(2026, 11, 29, 6), WK_MS = 7*864e5;
+function nowWeek(t = Date.now()){
+  const n = Math.floor((t-WK_BASE)/WK_MS), e = new Date(WK_BASE+(n+1)*WK_MS+9*36e5);   // e：終わる日時（日本時間）
+  return {w:((7+n)%24+24)%24+1, end:`${e.getUTCMonth()+1}/${e.getUTCDate()}`};
+}
+function showNowWeek(){
+  const {w, end} = nowWeek(), html = `<span>今は<b>第${w}週</b></span><small>${end}（火）午後2時59分まで ›</small>`, b = $("nowWk");
+  if(b.dataset.h!==html){ b.dataset.h = html; b.innerHTML = html; b.setAttribute("aria-label", `今は第${w}週。${end}（火）午後2時59分まで。押すと、この週に登場するポケモンを表示`); } b.hidden = false;
+}
+function showWeek(w){
+  const chip = (d, tag="") => `<button class="chip tchip" style="--c:${TYPE_COLORS[d["タイプ"]]||"#cccccc"};--mix:${TYPE_MIX[d["タイプ"]]??48}%" data-name="${esc(d["名称"])}">
+      <span class="u-name">${picOf(d, "upic", 32)}${tag?`<span class="u-sc">${esc(tag)}</span>`:""}${nameHtml(d)}</span><span class="u-atk">${esc(finalAtk(d) ?? "―")}</span></button>`;
+  $("dlgTitle").textContent = `第${w}週のイベント`;
+  $("dlgBody").innerHTML = weekHtml(`第${w}週`, [], chip).replace("登場する他のポケモン", "登場するポケモン");
+  $("dlg").showModal();
+}
 function weekHtml(ev, users, chip){
   const all = DATA.filter(d=>!users.includes(d)).flatMap(d=>evLines(d).map(e=>({d, ...e})));
   const me = evInfo(ev), rank = e => ((EV_ORDER.indexOf(evGroup(e.kind))+999)%999)*2 + (evGroup(e.kind)!==e.kind);
