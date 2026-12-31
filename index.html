@@ -295,7 +295,7 @@ body:has(#mePop:not([hidden]),#skPop:not([hidden])) .hnav{display:none}
 .topbtns{position:absolute;top:0;right:0;display:flex;gap:6px} .topbtns .mini{white-space:nowrap}
 @media (max-width:374px){ .topbtns{gap:3px} .topbtns .mini{padding-left:7px;padding-right:7px;font-size:.7rem} .namebox>.label{font-size:.84rem;padding-right:10px} }
 /* 今のイベント週（タイトルの下） */
-.wkbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin-top:10px} .nowwk.next{font-size:.84rem;padding:6px 16px}
+.wkbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin-top:10px} .nowwk.next{gap:0 6px}
 .nowwk{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 10px;padding:5px 18px;border:2px solid #8fb6e3;border-radius:999px;background:#f4f8fd;color:#1f2d4a;font:inherit;font-size:.92rem;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 2px 0 rgba(31,45,74,.3)}
 .nowwk b{font-size:1.2rem;color:#d0644b;margin-left:.3em} .nowwk small{font-size:.78rem;font-weight:400} .nowwk[hidden]{display:none}
 /* タイプ相性表 */
@@ -485,7 +485,7 @@ button.slot{cursor:pointer}
 <body>
 <header>
   <h1>ポケとるデータベース</h1>
-  <div class="wkbtns"><button type="button" class="nowwk" id="nowWk" hidden></button><button type="button" class="nowwk next" id="nextWk" hidden>次のイベント週は...？ ›</button></div>
+  <div class="wkbtns"><button type="button" class="nowwk" id="nowWk" hidden></button><button type="button" class="nowwk next" id="nextWk" hidden></button></div>
 </header>
 <main>
 
@@ -1206,7 +1206,7 @@ function nowWeek(t = Date.now()){
 }
 function showNowWeek(){
   const {w, end} = nowWeek(), html = `<span>今は<b>第${w}週</b></span><small>${end}（火）午後2時59分まで ›</small>`, b = $("nowWk");
-  if(b.dataset.h!==html){ b.dataset.h = html; b.innerHTML = html; b.setAttribute("aria-label", `今は第${w}週。${end}（火）午後2時59分まで。押すと、この週に登場するポケモンを表示`); } b.hidden = $("nextWk").hidden = false;
+  if(b.dataset.h!==html){ b.dataset.h = html; b.innerHTML = html; b.setAttribute("aria-label", `今は第${w}週。${end}（火）午後2時59分まで。押すと、この週に登場するポケモンを表示`); $("nextWk").innerHTML = `<span>次は<b>第${w%24+1}週</b></span><small>›</small>`; } b.hidden = $("nextWk").hidden = false;
 }
 function showWeek(w, from = ""){   // from：これから始まる週だけ、始まる日時も書く
   const chip = (d, tag="") => `<button class="chip tchip" style="--c:${TYPE_COLORS[d["タイプ"]]||"#cccccc"};--mix:${TYPE_MIX[d["タイプ"]]??48}%" data-name="${esc(d["名称"])}">
