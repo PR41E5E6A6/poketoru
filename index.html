@@ -295,12 +295,13 @@ body:has(#mePop:not([hidden]),#skPop:not([hidden])) .hnav{display:none}
 .topbtns{position:absolute;top:0;right:0;display:flex;gap:6px} .topbtns .mini{white-space:nowrap}
 @media (max-width:374px){ .topbtns{gap:3px} .topbtns .mini{padding-left:7px;padding-right:7px;font-size:.7rem} .namebox>.label{font-size:.84rem;padding-right:10px} }
 /* 今のイベント週（タイトルの下） */
-.nowwk{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:10px;padding:5px 18px;border:2px solid #8fb6e3;border-radius:999px;background:#f4f8fd;color:#1f2d4a;font:inherit;font-size:.92rem;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 2px 0 rgba(31,45,74,.3)}
+.wkbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin-top:10px} .nowwk.next{font-size:.84rem;padding:6px 16px}
+.nowwk{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 10px;padding:5px 18px;border:2px solid #8fb6e3;border-radius:999px;background:#f4f8fd;color:#1f2d4a;font:inherit;font-size:.92rem;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 2px 0 rgba(31,45,74,.3)}
 .nowwk b{font-size:1.2rem;color:#d0644b;margin-left:.3em} .nowwk small{font-size:.78rem;font-weight:400} .nowwk[hidden]{display:none}
 /* タイプ相性表 */
 .tct{width:100%;border-collapse:separate;border-spacing:1px;table-layout:fixed;font-size:.78rem;line-height:1}
 .tct th,.tct td{padding:0;text-align:center;height:22px} .tct td{background:#eef3f9;border-radius:3px} .tct .corner{background:none}
-.tct .cs{width:24px} .tct .cr{width:74px} .tct .axw,.tct .axa{color:#fff;font-weight:700;border-radius:4px;letter-spacing:.06em} .tct .axw{background:#3f78b8;height:24px} .tct .axa{background:#cf5a44} .tct .axa span{writing-mode:vertical-rl;letter-spacing:.14em}
+.tct .cs{width:24px} .tct .cr{width:74px} .tct .axw,.tct .axa{color:#fff;font-weight:700;border-radius:4px;letter-spacing:.06em} .tct .axw{background:#3f78b8;height:24px} .tct .axa{background:#cf5a44} .tct .axa i{display:block;font-style:normal;letter-spacing:0;line-height:1.3}   /* writing-mode の縦書きは iPhone の表の中で崩れるので、1文字ずつ積む */
 .tct button{display:block;white-space:nowrap;width:100%;height:22px;padding:0;border:0;border-radius:4px;font:inherit;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .tct .ab{display:none} .tct .ch .ab{display:inline} .tct .ch .fu{display:none}
 .tct td.st{background:#f6c3b6;color:#b3341a;font-weight:700} .tct td.wk{background:#c9dcf3;color:#2f5f9e}
@@ -484,7 +485,7 @@ button.slot{cursor:pointer}
 <body>
 <header>
   <h1>ポケとるデータベース</h1>
-  <button type="button" class="nowwk" id="nowWk" hidden></button>
+  <div class="wkbtns"><button type="button" class="nowwk" id="nowWk" hidden></button><button type="button" class="nowwk next" id="nextWk" hidden>次のイベント週は...？ ›</button></div>
 </header>
 <main>
 
@@ -853,6 +854,7 @@ function setup(){
   $("cfgBtn").onclick = ()=>$("cfg").showModal();
   showNowWeek(); setInterval(showNowWeek, 30000); document.addEventListener("visibilitychange", showNowWeek);
   $("nowWk").onclick = ()=>{ showNowWeek(); showWeek(nowWeek().w); };
+  $("nextWk").onclick = ()=>{ showNowWeek(); const {w, end} = nowWeek(); showWeek(w%24+1, `${end} 火曜 午後3時`); };
   $("tcBtn").onclick = ()=>{ tcSel = ""; renderTC(); $("tc").showModal(); };
   $("tcClose").onclick = ()=>$("tc").close();
   $("tcTable").onclick = e=>{ const b=e.target.closest("[data-t]"); if(b){ const t=b.dataset.t, col=b.parentNode.className; tcSel = tcSel===t ? "" : t; renderTC(); $("tcTable").querySelector(`.${col.split(" ")[0]} [data-t="${t}"]`).focus({preventScroll:true}); } };
@@ -1105,7 +1107,7 @@ let tcSel = "";
 function renderTC(){
   const ts = Object.keys(TYPE_AB), s = tcSel;
   const hd = (t, c) => `<th class="${c}" scope="${c==="ch"?"col":"row"}"><button type="button" data-t="${t}" aria-label="${t}" title="${t}" aria-pressed="${s===t}" style="background:${typeColor(t)};color:${textColor(typeColor(t))}"><span class="fu">${t}</span><span class="ab">${TYPE_AB[t]}</span></button></th>`;
-  $("tcTable").innerHTML = `<table class="tct${s?" on":""}"><colgroup><col class="cs"><col class="cr"><col span="18"></colgroup><thead><tr><td class="corner" colspan="2" rowspan="2"></td><th class="axw" colspan="18" scope="colgroup">野生のポケモンのタイプ</th></tr><tr>${ts.map(t=>hd(t,"ch")).join("")}</tr></thead><tbody>${ts.map((a,i)=>`<tr>${i?"":`<th class="axa" rowspan="18" scope="rowgroup"><span>攻撃するポケモンのタイプ</span></th>`}${hd(a,"rh")}${ts.map(b=>{
+  $("tcTable").innerHTML = `<table class="tct${s?" on":""}"><colgroup><col class="cs"><col class="cr"><col span="18"></colgroup><thead><tr><td class="corner" colspan="2" rowspan="2"></td><th class="axw" colspan="18" scope="colgroup">野生のポケモンのタイプ</th></tr><tr>${ts.map(t=>hd(t,"ch")).join("")}</tr></thead><tbody>${ts.map((a,i)=>`<tr>${i?"":`<th class="axa" rowspan="18" scope="rowgroup" aria-label="攻撃するポケモンのタイプ">${[..."攻撃するポケモンのタイプ"].map(c=>`<i>${c}</i>`).join("")}</th>`}${hd(a,"rh")}${ts.map(b=>{
     const m = STRONG[a].includes(b) ? ["st","○","ばつぐん"] : WEAK[a].includes(b) ? ["wk","△","いまひとつ"] : ["","",""];
     return `<td class="${m[0]}${s===a||s===b?" hl":""}"${m[1]?` title="${a} → ${b}：${m[2]}"`:""}>${m[1]}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
   const line = (k, a) => `<p><span>${k}</span>${a.length ? a.map(typeBadge).join("") : "なし"}</p>`;
@@ -1204,13 +1206,13 @@ function nowWeek(t = Date.now()){
 }
 function showNowWeek(){
   const {w, end} = nowWeek(), html = `<span>今は<b>第${w}週</b></span><small>${end}（火）午後2時59分まで ›</small>`, b = $("nowWk");
-  if(b.dataset.h!==html){ b.dataset.h = html; b.innerHTML = html; b.setAttribute("aria-label", `今は第${w}週。${end}（火）午後2時59分まで。押すと、この週に登場するポケモンを表示`); } b.hidden = false;
+  if(b.dataset.h!==html){ b.dataset.h = html; b.innerHTML = html; b.setAttribute("aria-label", `今は第${w}週。${end}（火）午後2時59分まで。押すと、この週に登場するポケモンを表示`); } b.hidden = $("nextWk").hidden = false;
 }
-function showWeek(w){
+function showWeek(w, from = ""){   // from：これから始まる週だけ、始まる日時も書く
   const chip = (d, tag="") => `<button class="chip tchip" style="--c:${TYPE_COLORS[d["タイプ"]]||"#cccccc"};--mix:${TYPE_MIX[d["タイプ"]]??48}%" data-name="${esc(d["名称"])}">
       <span class="u-name">${picOf(d, "upic", 32)}${tag?`<span class="u-sc">${esc(tag)}</span>`:""}${nameHtml(d)}</span><span class="u-atk">${esc(finalAtk(d) ?? "―")}</span></button>`;
   $("dlgTitle").textContent = `第${w}週のイベント`;
-  $("dlgBody").innerHTML = weekHtml(`第${w}週`, [], chip).replace("登場する他のポケモン", "登場するポケモン");
+  $("dlgBody").innerHTML = weekHtml(`第${w}週`, [], chip).replace("登場する他のポケモン", "登場するポケモン" + (from ? `（${from}から）` : ""));
   $("dlg").showModal();
 }
 function weekHtml(ev, users, chip){
@@ -1360,7 +1362,8 @@ const glueWords = (q, re) => {
   return forms.length && KNOWN_NAMES.has(squash(s.replace(re,""))) ? [...forms, ...s.replace(re," ").split(/\s+/).filter(Boolean)] : null;
 };
 // 決まった言葉への返事（ひらがな・カタカナ、空白のちがいは気にしない）
-const SPECIAL = new Map([["チンジャラ","どうも。"], ["PR41でE5E6したときにA6に残るモンジャラ","正式名称で呼んでくれてありがとう！"]].map(([k,v])=>[norm(k).replace(/\s/g,""), v]));
+const FULLNAME = "PR41でE5E6したときにA6に残るモンジャラ";   // 正式名称は、ひらがな・カタカナ・大文字・半角まで、そのまま打ったときだけ（2026-12-31 ユーザー指定）
+const SPECIAL = new Map([["チンジャラ","どうも。"]].map(([k,v])=>[norm(k).replace(/\s/g,""), v]));
 // 「ウルトラビースト」（うるとらびーすと・UB も可）と検索したときに出すポケモン（2026-12-29 ユーザー指定）
 const UB = new Set("ウツロイド|マッシブーン|フェローチェ|デンジュモク|テッカグヤ|カミツルギ|アクジキング|ネクロズマ|コスモッグ|コスモウム|ソルガレオ|ルナアーラ".split("|"));
 const isUB = q => { const s=q.replace(/\s/g,""); return s==="ub" || (s.length>=5 && "ウルトラビースト".startsWith(s)) || (isRoma(q) && roma(s).length>=9 && loose(roma("ウルトラビースト")).startsWith(loose(roma(s)))); };   // 打っている途中の「ウルトラビ」から出す
@@ -1406,6 +1409,7 @@ const rareOf = q => {   // 検索の文字 → ["伝説"]・["幻"]・両方・�
 // 1匹も当たらない検索への返事
 function noneMsg(q, num){
   if(num!==null) return num>802 ? "ポケモンずかんって802番までじゃないの？" : "";
+  if(state.q.trim()===FULLNAME) return "正式名称で呼んでくれてありがとう！";
   const sp = SPECIAL.get(q.replace(/\s/g,"")); if(sp) return sp;
   if(q.includes("キョダイマックス")) return "キョダイマックス...？";
   if(NOT_IN.has(q)) return "そんなポケモンはいないよ";
