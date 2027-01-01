@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ポケとるデータベース">
 <meta property="og:title" content="ポケとるデータベース">
-<meta property="og:description" content="スマホ版ポケとるのポケモン991匹の攻撃力・スキル・ドロップ・登場ステージを検索できる、非公式のファンサイトです。">
+<meta property="og:description" content="ポケとるのいろんな情報が載っています。">
 <meta property="og:url" content="https://pr41e5e6a6.github.io/poketoru/">
 <meta property="og:image" content="https://pr41e5e6a6.github.io/poketoru/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="手描きのモンジャラとサイト名">
 <meta name="twitter:card" content="summary_large_image">
 <title>ポケとるデータベース</title>
-<meta name="description" content="スマホ版ポケとるに登場するポケモンの攻撃力・タイプ・スキル・メガシンカ・登場ステージを検索できるデータベース">
+<meta name="description" content="ポケとるのいろんな情報が載っているデータベースです。">
 <style>
 :root{
   --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7385; --line:#e3e6ec;
@@ -302,12 +302,13 @@ body:has(#mePop:not([hidden]),#skPop:not([hidden])) .hnav{display:none}
 .tct th,.tct td{padding:0;text-align:center;height:22px} .tct td{background:#eef3f9;border-radius:3px} .tct .corner{background:none}
 .tct .cs{width:24px} .tct .cr{width:74px} .tct .axw,.tct .axa{color:#fff;font-weight:700;border-radius:4px;letter-spacing:.06em} .tct .axa{background:#cf5a44;height:24px} .tct .axw{background:#3f78b8} .tct .axw i{display:block;font-style:normal;letter-spacing:0;line-height:1.3}   /* writing-mode の縦書きは iPhone の表の中で崩れるので、1文字ずつ積む */
 .tct button{display:block;white-space:nowrap;width:100%;height:22px;padding:0;border:0;border-radius:4px;font:inherit;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.tct .ab{display:none} .tct .ch .ab{display:inline} .tct .ch .fu{display:none}
+.tct .ch button{height:78px;font-size:.76rem} .tct .ch i{display:block;font-style:normal;line-height:1.12} .tct .ch .bar{transform:rotate(90deg)}   /* 上のタイプ名も1文字ずつ積む。「ー」は縦向きに */
 .tct td.st{background:#f6c3b6;color:#b3341a;font-weight:700} .tct td.wk{background:#c9dcf3;color:#2f5f9e}
 .tct.on td:not(.hl){opacity:.35}
 .tcl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:.8rem} .tcl b{display:inline-block;width:20px;text-align:center;border-radius:3px;margin-right:4px} .tcl .st{background:#f6c3b6;color:#b3341a} .tcl .wk{background:#c9dcf3;color:#2f5f9e}
 .tcd{margin:10px 0 14px;min-height:9.5em;font-size:.85rem} .tcd h4{margin:10px 0 4px;font-size:.9rem} .tcd p{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0} .tcd p>span:first-child{flex:none;width:5.2em;color:var(--muted)}
-@media (max-width:640px){ .tct{font-size:.7rem} .tct .cs{width:17px} .tct .cr{width:20px} .tct .ab{display:inline} .tct .fu{display:none} #tcBtn .fu{display:none} .tct th,.tct td,.tct button{height:19px} }
+@media (max-width:640px){ .tct{font-size:.7rem} .tct .cs{width:17px} .tct .cr{width:47px} #tcBtn .fu{display:none} .tct th,.tct td,.tct button{height:19px} .tct .rh button{font-size:9px;letter-spacing:0} .tct .ch button{height:58px;font-size:10px} }
+@media (max-width:350px){ .tct .cr{width:42px} .tct .rh button{font-size:8px} .tct .ch button{font-size:9px} }
 .cfg-note{font-size:.8rem;color:var(--muted);margin:12px 0}
 .toggles .chip:not(.on){color:var(--muted);text-decoration:line-through}
 /* ---- スキル詳細情報ボタン ---- */
@@ -1101,11 +1102,11 @@ const WEAK = {"ノーマル":["いわ","ゴースト","はがね"],"ほのお":[
   "むし":["ほのお","かくとう","どく","ひこう","ゴースト","はがね","フェアリー"],"いわ":["かくとう","じめん","はがね"],"ゴースト":["ノーマル","あく"],"ドラゴン":["はがね","フェアリー"],
   "あく":["かくとう","あく","フェアリー"],"はがね":["ほのお","みず","でんき","はがね"],"フェアリー":["ほのお","どく","はがね"]};
 // タイプ相性表（「詳細設定」の左のボタン。2026-12-30 ユーザーの案）。上＝攻撃するポケモン、左＝野生のポケモン（2027-01-01 に縦横を入れ替え）。タイプを押すと、そのタイプのくわしい相性が下に出る
-const TYPE_AB = {"ノーマル":"普","ほのお":"炎","みず":"水","でんき":"電","くさ":"草","こおり":"氷","かくとう":"闘","どく":"毒","じめん":"地","ひこう":"飛","エスパー":"超","むし":"虫","いわ":"岩","ゴースト":"霊","ドラゴン":"竜","あく":"悪","はがね":"鋼","フェアリー":"妖"};
+const TC_TYPES = ["ノーマル","ほのお","みず","でんき","くさ","こおり","かくとう","どく","じめん","ひこう","エスパー","むし","いわ","ゴースト","ドラゴン","あく","はがね","フェアリー"];
 let tcSel = "";
 function renderTC(){
-  const ts = Object.keys(TYPE_AB), s = tcSel;
-  const hd = (t, c) => `<th class="${c}" scope="${c==="ch"?"col":"row"}"><button type="button" data-t="${t}" aria-label="${t}" title="${t}" aria-pressed="${s===t}" style="background:${typeColor(t)};color:${textColor(typeColor(t))}"><span class="fu">${t}</span><span class="ab">${TYPE_AB[t]}</span></button></th>`;
+  const ts = TC_TYPES, s = tcSel;
+  const hd = (t, c) => `<th class="${c}" scope="${c==="ch"?"col":"row"}"><button type="button" data-t="${t}" aria-label="${t}" title="${t}" aria-pressed="${s===t}" style="background:${typeColor(t)};color:${textColor(typeColor(t))}">${c==="ch" ? [...t].map(x=>`<i${x==="ー"?` class="bar"`:""}>${x}</i>`).join("") : t}</button></th>`;
   $("tcTable").innerHTML = `<table class="tct${s?" on":""}"><colgroup><col class="cs"><col class="cr"><col span="18"></colgroup><thead><tr><td class="corner" colspan="2" rowspan="2"></td><th class="axa" colspan="18" scope="colgroup">攻撃するポケモンのタイプ</th></tr><tr>${ts.map(t=>hd(t,"ch")).join("")}</tr></thead><tbody>${ts.map((b,i)=>`<tr>${i?"":`<th class="axw" rowspan="18" scope="rowgroup" aria-label="野生のポケモンのタイプ">${[..."野生のポケモンのタイプ"].map(c=>`<i>${c}</i>`).join("")}</th>`}${hd(b,"rh")}${ts.map(a=>{
     const m = STRONG[a].includes(b) ? ["st","○","ばつぐん"] : WEAK[a].includes(b) ? ["wk","△","いまひとつ"] : ["","",""];
     return `<td class="${m[0]}${s===a||s===b?" hl":""}"${m[1]?` title="${a} → ${b}：${m[2]}"`:""}>${m[1]}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
